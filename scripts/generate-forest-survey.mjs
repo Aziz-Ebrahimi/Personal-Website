@@ -1,4 +1,5 @@
 /** Deterministic, illustrative reconstruction; no measured elevations or sensor data. */
+import sharp from 'sharp';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -56,8 +57,12 @@ const drone=new THREE.Group();drone.name='SurveyDrone';
 const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,.65,2.4),material('#e8ece8')); body.name='DroneBody'; drone.add(body);
 const dark=material('#263738');
 for(const x of [-1,1]) for(const z of [-1,1]) {
- const arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,3.3,6),dark); arm.rotation.z=Math.PI/2; arm.rotation.y=x*z*Math.PI/4; arm.position.set(x*1.3,0,z*1.3);drone.add(arm);
- const motor=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.4,8),dark);motor.position.set(x*2.4,.25,z*2.4);drone.add(motor);
+ const hub = new THREE.Vector3(x * 2.4, .25, z * 2.4);
+ const arm = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, hub.length(), 8), dark);
+ arm.position.copy(hub).multiplyScalar(.5);
+ arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hub.clone().normalize());
+ drone.add(arm);
+ const motor=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.4,8),dark);motor.position.copy(hub);drone.add(motor);
  const propeller=new THREE.Mesh(new THREE.BoxGeometry(2.1,.04,.16),dark);propeller.name=`Rotor_${x}_${z}`;propeller.position.set(x*2.4,.5,z*2.4);drone.add(propeller);
 }
 const camera=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),dark);camera.position.y=-.6;drone.add(camera);drone.position.set(-48,config.altitude,-52);scene.add(drone);
@@ -67,9 +72,44 @@ await writeFile(new URL('../public/models/forest-survey.glb',import.meta.url),Bu
 // Render an orthographic SVG poster from the same generated terrain/tree coordinates.
 const view=new THREE.PerspectiveCamera(42,16/9,1,1000);view.position.set(175,180,220);view.lookAt(0,0,0);view.updateMatrixWorld();
 const project=(x,y,z)=>{const p=new THREE.Vector3(x,y,z).project(view);return [(p.x+1)*640,(1-p.y)*360];};
-const points=list=>list.map(([x,y,z])=>project(x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
-let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#eaf1ed"/><stop offset="1" stop-color="#cfded3"/></linearGradient></defs><rect width="1280" height="720" fill="url(#sky)"/><polygon points="${points([[-75,0,-100],[75,0,-100],[75,0,100],[-75,0,100]])}" fill="#829166"/>`;
+const round = n => Math.round(n * 10) / 10;
+const points=list=>list.map(([x,y,z])=>project(x,y,z).map(round).join(',')).join(' ');
+let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><polygon points="${points([[-75,0,-100],[75,0,-100],[75,0,100],[-75,0,100]])}" fill="#829166"/>`;
 svg+=`<polyline points="${points(Array.from({length:61},(_,i)=>[-75+i*2.5,.2,roadZ(-75+i*2.5)]))}" fill="none" stroke="#ddd5bd" stroke-width="8"/>`;
-for(const t of [...trees].sort((a,b)=>(a.x+a.z)-(b.x+b.z))) { const [x,y]=project(t.x,t.height*.75,t.z);const [bx,by]=project(t.x,0,t.z); const radius=Math.abs(project(t.x+t.radius,t.height*.75,t.z)[0]-x);svg+=`<path d="M${bx},${by}L${x},${y}" stroke="#61513b" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="${radius*1.2}" ry="${radius*1.4}" fill="${colors[t.tone]}"/>`; }
+for (const t of [...trees].sort((a,b) => (a.x+a.z)-(b.x+b.z))) {
+  const [x,y] = project(t.x,t.height*.75,t.z);
+  const [bx,by] = project(t.x,0,t.z);
+  const radius = Math.abs(project(t.x+t.radius,t.height*.75,t.z)[0]-x);
+  svg += `<path d="M${round(bx)},${round(by)}L${round(x)},${round(y)}" stroke="#61513b" stroke-width="2"/><ellipse cx="${round(x)}" cy="${round(y)}" rx="${round(radius*1.2)}" ry="${round(radius*1.4)}" fill="${colors[t.tone]}"/>`;
+}
 svg+='</svg>';await writeFile(new URL('../public/models/forest-survey-poster.svg',import.meta.url),svg);
 console.log(`Generated forest-survey.glb (${(binary.byteLength/1024/1024).toFixed(2)} MB), ${trees.length} trees, named drone, and scene-projected poster.`);
+
+// Keep the source artwork out of the static export. Remove the white matte
+// from the colored diagrams, including antialiased edges and gaps in the scan.
+const reference = await readFile(new URL('./assets/sensing-reference.png', import.meta.url));
+for (const [name, left, top, width, height] of [
+  ['rgb', 845, 32, 374, 154],
+  ['multispectral', 856, 231, 290, 180],
+  ['hyperspectral', 856, 448, 195, 167],
+  ['lidar', 811, 660, 394, 172],
+]) {
+  const crop = sharp(reference).extract({left, top, width, height}).ensureAlpha();
+  const pixels = await crop.raw().toBuffer();
+  if (name !== 'rgb') {
+    for (let i = 0; i < pixels.length; i += 4) {
+      const [r,g,b] = pixels.subarray(i, i+3);
+      const chroma = Math.max(r,g,b) - Math.min(r,g,b);
+      const alpha = Math.min(1, Math.max(0, (chroma-10)/80));
+      pixels[i+3] = Math.round(alpha * 255);
+      if (alpha > 0 && alpha < 1) {
+        for (let c = i; c < i+3; c++) pixels[c] = Math.max(0, 255 - (255-pixels[c])/alpha);
+      }
+    }
+  }
+  const image = await sharp(pixels, {raw: {width,height,channels:4}})
+    .resize({width: name === 'rgb' ? width : name === 'lidar' ? 320 : 180, withoutEnlargement: true})
+    .webp({quality: 78, alphaQuality: 75}).toBuffer();
+  await writeFile(new URL(`../public/models/sensing-${name}.webp`, import.meta.url),image);
+  console.log(`${name}: ${image.length} bytes`);
+}

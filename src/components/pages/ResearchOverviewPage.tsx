@@ -5,7 +5,6 @@ import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import type { CardPageConfig } from '@/types/page';
 import type { ResearchProjectConfig } from '@/types/researchProject';
-import ProjectVisuals from '@/components/research/ProjectVisuals';
 import ResearchProjectDetails from './ResearchProjectDetails';
 
 export default function ResearchOverviewPage({ config, projects = {} }: { config: CardPageConfig; projects?: Record<string, ResearchProjectConfig> }) {
@@ -24,8 +23,7 @@ export default function ResearchOverviewPage({ config, projects = {} }: { config
             const project = entry.link ? projects[entry.link] : undefined;
             if (!project) return null;
             return <section key={entry.link} aria-label={project.title} className="mb-10 border-t border-neutral-200 pt-5">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Featured research · {project.title}</p>{entry.link && <Link href={entry.link} className="text-sm font-bold text-accent hover:underline">Project page ↗</Link>}</div>
-                <ProjectVisuals project={project} />
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.14em] text-accent-dark dark:text-accent">Featured research · {project.title}</p>{entry.link && <Link href={entry.link} className="text-sm font-bold text-accent-dark hover:underline dark:text-accent">Project page ↗</Link>}</div>
                 <ResearchProjectDetails project={project} embedded />
             </section>;
         })}

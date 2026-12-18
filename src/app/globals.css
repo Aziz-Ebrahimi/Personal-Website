@@ -9,6 +9,7 @@
 .light {
   /* Light theme colors */
   --background: #faf8ef;
+  --survey-sky: #eaf1ed;
   --foreground: #303638;
   
   /* Academic palette - charcoal with a plant-science teal */
@@ -138,6 +139,7 @@ html[data-locale^="zh"] {
 /* Dark mode styles */
 .dark {
   --background: #171b1c;
+  --survey-sky: #1c3031;
   --foreground: #f4f7f6;
   
   /* Adjust colors for dark mode */
@@ -263,18 +265,4 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Reveal the illustrative spectrum from short to long wavelengths, then reset. */
-@keyframes spectral-sweep {
-  0% { clip-path: inset(0 100% 0 0); }
-  82%, 94% { clip-path: inset(0 0 0 0); }
-  95%, 100% { clip-path: inset(0 100% 0 0); }
-}
-.spectral-sweep {
-  transform-box: fill-box;
-  animation: spectral-sweep 7s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .spectral-sweep { animation: none !important; clip-path: none; }
 }

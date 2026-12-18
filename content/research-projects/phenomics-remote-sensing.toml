@@ -11,19 +11,15 @@ content = "How can sensing and field observations describe forest health, growth
 
 [[sections]]
 title = "Approach"
-content = "RGB, multispectral, hyperspectral, and LiDAR observations complement field measurements. Derived features support machine learning; deep learning can learn representations directly from imagery. Measured or estimated phenotypes and independently collected genomic markers support GWAS and genomic selection. Held-out evaluation, interpretation, and scenario modeling connect predictions with biological evidence. Sensor specifications, study sites, datasets, model architectures, and evaluation protocols: **To be added**."
+content = "RGB, multispectral, hyperspectral, and LiDAR observations complement field measurements. Derived features support machine learning; deep learning can learn representations directly from imagery. Measured or estimated phenotypes and independently collected genomic markers support GWAS and genomic selection. Held-out evaluation, interpretation, and scenario modeling connect predictions with biological evidence. Ebrahimi and colleagues compared three models using more than 1.4 million tree records from 10,162 forest inventory plots. They selected a random forest to project black walnut stocking under different climate scenarios. [Ebrahimi et al., 2022](https://doi.org/10.3389/ffgc.2022.970379)"
 
 [[sections]]
 title = "Impact"
-content = "The goal is to improve the speed and scale of forest-health assessment and connect phenomic measurements with genomic and breeding decisions. Verified performance results and operational applications: **To be added**."
-
-[[sections]]
-title = "Collaborators and Support"
-content = "Collaborators, partner organizations, funding sources, grant numbers, image credits, and approved acknowledgments: **To be added**."
+content = "The goal is to improve the speed and scale of forest-health assessment and connect phenomic measurements with genomic and breeding decisions. Bascom and colleagues modeled habitat suitability for butternut and its hybrids. Their maps can help conservation teams choose where to source breeding stock and establish orchards for canker-resistant butternut. [Bascom et al., 2026](https://doi.org/10.1016/j.foreco.2026.123708)"
 
 [[sections]]
 title = "From flight to forest insight"
-content = "RGB imagery records canopy appearance, multispectral and hyperspectral imagery describe spectral variation, and LiDAR captures three-dimensional structure. The interactive scene above illustrates survey flight and coverage; it does not display measured sensor data. Specific instruments and study details: **To be added**."
+content = "RGB imagery records canopy appearance, multispectral and hyperspectral imagery describe spectral variation, and LiDAR captures three-dimensional structure. The interactive scene above illustrates survey flight and coverage; it does not display measured sensor data."
 
 [flight]
 model = "/models/forest-survey.glb"
@@ -32,11 +28,10 @@ viewer_url = "/research/phenomics-remote-sensing/flight/"
 
 [workflow]
 title = "From observation to forest insight"
-introduction = "Explore two analytical paths: derive features from sensing data, or learn directly from imagery. Genetic analyses also require independently collected genomic markers."
 feature_path_label = "Feature-based analysis"
 image_path_label = "Direct imagery analysis"
 genomic_input_label = "Independent genomic markers"
-genomic_input_description = "Collected separately from sensing data · required for GWAS and genomic selection"
+genomic_input_description = "GWAS and genomic selection both require genetic markers collected independently of the sensing data."
 
 [[workflow.steps]]
 id = "sensing"
@@ -47,14 +42,15 @@ application = "Observe forest canopies across space and time."
 [[workflow.steps]]
 id = "features"
 label = "Phenotypes"
-description = "RGB provides vegetation indices such as VARI and ExG; multispectral data supports NDVI, RTVI, and NDRE. Hyperspectral phenotyping can include 200+ bands and 200+ vegetation indices, depending on the sensor and processing workflow. LiDAR describes tree height, canopy density, and crown dimensions. These are illustrative capabilities, not confirmed dataset specifications."
+description = "GPS tree coordinates and crown buffers select canopy pixels from overhead imagery while masking soil and shadow. RGB provides vegetation indices such as VARI and ExG; multispectral data supports NDVI, RTVI, and NDRE. Hyperspectral phenotyping can include 200+ bands and 200+ vegetation indices, depending on the sensor and processing workflow. LiDAR describes tree height, canopy density, and crown dimensions. These are illustrative capabilities, not confirmed dataset specifications."
 application = "Build interpretable descriptions of tree condition and growth."
 
 [[workflow.steps]]
 id = "ml"
 label = "Machine learning"
 description = "Models connect extracted features with observed outcomes. Held-out data evaluates prediction errors and generalization across trees, sites, and conditions."
-application = "Predict forest traits and investigate relationships among observations."
+application = "Compare predictions of black walnut stocking under different climate scenarios."
+publication = { label = "Ebrahimi et al., 2022", url = "https://doi.org/10.3389/ffgc.2022.970379" }
 
 [[workflow.steps]]
 id = "dl"
@@ -73,9 +69,3 @@ id = "selection"
 label = "Genomic selection"
 description = "Training phenotypes and genome-wide markers inform a model that is evaluated before application. Candidate genotypes then support prediction of breeding values alongside field evidence."
 application = "Support evaluation and selection of breeding material."
-
-[[workflow.steps]]
-id = "applications"
-label = "Forest applications"
-description = "Condition assessment, growth and productivity prediction, and breeding selection connect these methods to forest research. Predictive evaluation and scenario modeling help interpret outcomes under different conditions."
-application = "Inform forest monitoring, research, and breeding decisions. Verified operational results: To be added."
